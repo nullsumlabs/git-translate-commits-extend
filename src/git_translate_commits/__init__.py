@@ -3,4 +3,4 @@
 
 """git-translate-commits: Translate git commit messages to a target language."""
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"

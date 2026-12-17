@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 from git import Repo
-from git.exc import InvalidGitRepositoryError, NoSuchPathError
+from git.exc import BadName, GitCommandError, InvalidGitRepositoryError, NoSuchPathError
 
 from .models import CommitInfo
 
@@ -45,6 +45,14 @@ class GitReader:
         """Check whether a local branch with the given name exists."""
         return branch_name in {ref.name for ref in self.repo.branches}
 
+    def _revision_exists(self, rev: str) -> bool:
+        """Return True if the revision (tag, HEAD, sha, ...) resolves to a commit."""
+        try:
+            self.repo.commit(rev)
+            return True
+        except (BadName, GitCommandError, ValueError):
+            return False
+
     def create_branch_copy(self, new_branch_name: str, start_point: str) -> str:
         """Create a new branch pointing to the same commit as `start_point`.
 
@@ -78,6 +86,18 @@ class GitReader:
         """
         if not branches:
             branches = [self.get_current_branch()]
+
+        # Validate revisions up front so an unknown branch fails with a clear
+        # message instead of a deep GitCommandError traceback.
+        local_branches = self.get_all_local_branches()
+        missing = [b for b in branches if b not in local_branches and not self._revision_exists(b)]
+        if missing:
+            available = ", ".join(local_branches) or "(none)"
+            raise GitReaderError(
+                f"Branch not found in this repository: {', '.join(missing)}. "
+                f"Available local branches: {available}. "
+                "Check that you are in the right repository."
+            )
 
         seen_hashes: set[str] = set()
         commits: list[CommitInfo] = []

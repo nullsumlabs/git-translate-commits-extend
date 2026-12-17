@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-17
+
+### Fixed
+
+- Clear error message (and exit code 1) when a branch passed to `--branch` (or the current branch via `--copy-branch-suffix`) does not exist in the repository, instead of a raw `GitCommandError` traceback. The message now lists the available local branches, which makes typos or running in the wrong repository obvious
+- Valid non-branch revisions (e.g. `HEAD`, tags) are still accepted
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
@@ -49,6 +56,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Support for `git filter-branch` with `git-filter-repo` fallback detection
 - CLI with comprehensive flags and environment variable support
 
+[1.1.1]: https://github.com/paladini/git-translate-commits/releases/tag/v1.1.1
 [1.1.0]: https://github.com/paladini/git-translate-commits/releases/tag/v1.1.0
 [1.0.1]: https://github.com/paladini/git-translate-commits/releases/tag/v1.0.1
 [1.0.0]: https://github.com/paladini/git-translate-commits/releases/tag/v1.0.0

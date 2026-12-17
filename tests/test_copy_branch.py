@@ -184,3 +184,22 @@ class TestGitReaderBranchHelpers:
 
         reader.checkout("copy-branch")
         assert reader.get_current_branch() == "copy-branch"
+
+    def test_get_commits_unknown_branch_raises_clear_error(self, tmp_path):
+        self._init_repo(tmp_path)
+        reader = GitReader(str(tmp_path))
+
+        with pytest.raises(GitReaderError) as excinfo:
+            reader.get_commits(branches=["obfuscate"])
+
+        message = str(excinfo.value)
+        assert "obfuscate" in message
+        assert "Available local branches:" in message
+
+    def test_get_commits_accepts_non_branch_revision(self, tmp_path):
+        self._init_repo(tmp_path)
+        reader = GitReader(str(tmp_path))
+
+        commits = reader.get_commits(branches=["HEAD"])
+        assert len(commits) == 1
+        assert commits[0].subject == "first"

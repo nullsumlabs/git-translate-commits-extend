@@ -79,12 +79,15 @@ def run(config: Config) -> RewriteReport:
         console.print(f"  Branches to process: {', '.join(branches)}")
 
     # --- 4. Read commits ---
-    commits = reader.get_commits(
-        branches=branches,
-        author=config.author,
-        since=config.since,
-        until=config.until,
-    )
+    try:
+        commits = reader.get_commits(
+            branches=branches,
+            author=config.author,
+            since=config.since,
+            until=config.until,
+        )
+    except GitReaderError as e:
+        raise PipelineError(str(e)) from e
 
     if not commits:
         console.print("[yellow]No commits found matching the criteria.[/yellow]")
