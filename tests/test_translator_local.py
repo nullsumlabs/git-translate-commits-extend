@@ -2,6 +2,8 @@
 
 import os
 
+from unittest.mock import MagicMock
+
 import pytest
 
 from git_translate_commits.translator_local import (
@@ -68,3 +70,63 @@ class TestDevicePinning:
         import argostranslate.settings
 
         assert argostranslate.settings.device == "cuda"
+
+
+class TestDegenerateOutputRetry:
+    """Degenerate model output (e.g. 'social.chat: ...' -> 'Social') gets retried."""
+
+    def _translator_with_fn(self, monkeypatch, outputs: list[str]) -> MagicMock:
+        tr = LocalTranslator(target_lang="en")
+        fn = MagicMock()
+        fn.translate.side_effect = outputs
+        monkeypatch.setattr(LocalTranslator, "_get_translation_fn", lambda self, f, t: fn)
+        return fn
+
+    def test_retries_with_low_beam(self, monkeypatch):
+        fn = self._translator_with_fn(
+            monkeypatch,
+            ["Social", "Social .bubbles: clear and border bubble emoji"],
+        )
+        tr = LocalTranslator(target_lang="en")
+
+        result = tr._translate_single(
+            "social.bubbles: los emojis de la burbuja nítidos y con borde"
+        )
+
+        assert "clear and border bubble emoji" in result
+        assert fn.translate.call_count == 2
+
+    def test_falls_back_to_preserving_dotted_prefix(self, monkeypatch):
+        fn = self._translator_with_fn(
+            monkeypatch,
+            ["Social", "Social", "The line to write shows new indicator"],
+        )
+        tr = LocalTranslator(target_lang="en")
+
+        result = tr._translate_single(
+            "social.chat: la línea para escribir muestra nuevo indicador"
+        )
+
+        assert result == "social.chat: The line to write shows new indicator"
+
+    def test_no_retry_when_output_is_complete(self, monkeypatch):
+        fn = self._translator_with_fn(monkeypatch, ["save, record and test"])
+        tr = LocalTranslator(target_lang="en")
+
+        result = tr._translate_single("feat(quest-editor): guardar, historial y prueba")
+
+        assert result == "feat(quest-editor): save, record and test"
+        assert fn.translate.call_count == 1
+
+    def test_looks_truncated_heuristics(self):
+        assert LocalTranslator._looks_truncated("one two three four", "one")
+        assert LocalTranslator._looks_truncated(
+            "social.chat: la línea para escribir muestra nuevo indicador", "Social"
+        )
+        # Short sources are never flagged
+        assert not LocalTranslator._looks_truncated("vista previa", "preview")
+        # A reasonable ratio is not flagged
+        assert not LocalTranslator._looks_truncated(
+            "docs: propuesta de outfits guardados (sin aprobar)",
+            "propuesta of saved outfits (sin aprobar)",
+        )

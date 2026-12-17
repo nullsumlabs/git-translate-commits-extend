@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Local translation engine now pins CTranslate2 to the CPU device by default, fixing truncated/garbled translations when an experimental GPU backend (Apple Metal/MPS) was selected. Opt out with the new `GIT_TRANSLATE_DEVICE` environment variable (e.g. `cuda` on Linux)
+- Degenerate local translations (model output much shorter than the source, e.g. `social.chat: ...` collapsing to `Social`) are now detected and retried: first with greedy decoding (beam size 1), then by keeping a dotted scope prefix like `social.chat:` verbatim and translating only the body
 
 ## [1.1.1] - 2026-12-17
 

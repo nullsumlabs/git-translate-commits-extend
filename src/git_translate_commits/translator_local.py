@@ -26,6 +26,13 @@ def _to_argos_code(lang: str) -> str:
     return ARGOS_LANG_MAP.get(lang, lang.split("-")[0].lower())
 
 
+# Dotted scope prefixes like 'social.chat:' or 'docs.save:' — tool-generated
+# scope tokens, not translatable content. The local model collapses to a
+# fragment on some of these, so in the degenerate-output retry we keep the
+# prefix verbatim and translate only the body.
+DOTTED_SCOPE_PREFIX = re.compile(r"^[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+:\s*")
+
+
 def _ensure_package_installed(from_code: str, to_code: str) -> None:
     """Download and install the Argos Translate package for the given language pair if missing."""
     import argostranslate.package
@@ -128,6 +135,58 @@ class LocalTranslator(BaseTranslator):
             )
         return translation
 
+    @staticmethod
+    def _looks_truncated(source: str, translated: str) -> bool:
+        """Detect degenerate output: far fewer words than the source.
+
+        Some inputs (e.g. dotted prefixes like 'social.bubbles:') collapse the
+        beam search to a single word. A healthy translation of comparable
+        languages keeps most of the source's word count.
+        """
+        source_words = len(source.split())
+        translated_words = len(translated.split())
+        return source_words >= 4 and translated_words < source_words * 0.5
+
+    @staticmethod
+    def _translate_with_beam(text: str, translation_fn, beam_size: int) -> str:
+        """Re-translate with a different beam size (read per call by Argos).
+
+        Argos caches per-paragraph results in CachedTranslation, so the cache
+        must be cleared or the retry just returns the first result again.
+        """
+        import argostranslate.settings
+
+        saved = argostranslate.settings.beam_size
+        try:
+            argostranslate.settings.beam_size = beam_size
+            cache = getattr(translation_fn, "cache", None)
+            if isinstance(cache, dict):
+                cache.clear()
+            return translation_fn.translate(text)
+        finally:
+            argostranslate.settings.beam_size = saved
+
+    def _translate_degenerate_retry(self, text: str, translation_fn) -> str:
+        """Retry strategies for degenerate (truncated) model output.
+
+        1. Greedy decoding (beam_size=1) — fixes some beam-search collapses.
+        2. Keep a dotted scope prefix verbatim and translate only the body.
+        Returns the best result even if it still looks truncated.
+        """
+        retried = self._translate_with_beam(text, translation_fn, 1)
+        if not self._looks_truncated(text, retried):
+            return retried
+
+        match = DOTTED_SCOPE_PREFIX.match(text)
+        if match:
+            prefix = match.group(0)
+            body = text[len(prefix):]
+            translated_body = self._translate_with_beam(body, translation_fn, 1)
+            if not self._looks_truncated(body, translated_body):
+                return f"{prefix}{translated_body}"
+
+        return retried
+
     def _translate_single(self, message: str, source_lang: str | None = None) -> str:
         """Translate a single commit message, preserving structure."""
         from_code = _to_argos_code(source_lang) if source_lang else "auto"
@@ -175,6 +234,17 @@ class LocalTranslator(BaseTranslator):
 
         # Translate the main text
         translated = translation_fn.translate(translatable_text)
+
+        # Retry when the default beam search collapses to a fragment
+        # (e.g. 'social.chat: la línea...' -> 'Social')
+        if self._looks_truncated(translatable_text, translated):
+            if self.verbose:
+                print("  Output looks truncated, retrying translation")
+            retried = self._translate_degenerate_retry(
+                translatable_text, translation_fn
+            )
+            if not self._looks_truncated(translatable_text, retried):
+                translated = retried
 
         # Reassemble
         result = prefix + translated
