@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Credits section added to the README and site footer acknowledging [Fernando Paladini](https://github.com/paladini) as the original author (this repository is a fork of his work)
 - License declared as an SPDX expression (`GPL-3.0-or-later`) with `license-files` per PEP 639, and the deprecated license classifier removed — silences setuptools build warnings
 
 ## [1.0.1] - 2026-03-17
