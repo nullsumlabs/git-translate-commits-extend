@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Translation is skipped with a clear error if a branch copy already exists
 - History rewriting is now restricted to the specified branches when provided (new optional `branches` argument for `GitRewriter.rewrite`); previously all branches were always rewritten
 
+### Changed
+
+- License declared as an SPDX expression (`GPL-3.0-or-later`) with `license-files` per PEP 639, and the deprecated license classifier removed — silences setuptools build warnings
+
 ## [1.0.1] - 2026-03-17
 
 ### Fixed
