@@ -72,7 +72,12 @@ def main(
         False,
         "--dry-run",
         "-n",
-        help="Show what would be changed without modifying anything.",
+        help="Preview changes without modifying anything. Use --samples N to show N sample translations.",
+    ),
+    samples: Optional[int] = typer.Option(
+        None,
+        "--samples",
+        help="Number of sample translations to show with --dry-run (default: 10).",
     ),
     engine: str = typer.Option(
         "local",
@@ -170,6 +175,7 @@ def main(
         since=since,
         until=until,
         dry_run=dry_run,
+        dry_run_samples=samples if samples is not None else 10,
         provider=provider,
         model=model,
         api_key=api_key,

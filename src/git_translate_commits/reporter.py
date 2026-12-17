@@ -16,8 +16,9 @@ console = Console()
 MAX_SAMPLE_TRANSLATIONS = 10
 
 
-def print_dry_run_report(report: RewriteReport) -> None:
+def print_dry_run_report(report: RewriteReport, max_samples: int = MAX_SAMPLE_TRANSLATIONS) -> None:
     """Print a formatted dry-run report showing what would be changed."""
+    max_samples = max(max_samples, 0)
     console.print()
     console.print("[bold cyan]📋 git-translate-commits — Dry Run[/bold cyan]")
     console.print()
@@ -32,15 +33,15 @@ def print_dry_run_report(report: RewriteReport) -> None:
     console.print()
 
     translated = [t for t in report.translations if t.was_translated]
-    if translated:
+    if translated and max_samples > 0:
         console.print("[bold]Sample translations:[/bold]")
-        for t in translated[:MAX_SAMPLE_TRANSLATIONS]:
+        for t in translated[:max_samples]:
             short_hash = t.original_hash[:7]
             orig = _truncate(t.original_message.split("\n")[0], 50)
             trans = _truncate(t.translated_message.split("\n")[0], 50)
             console.print(f'  [dim]{short_hash}[/dim] "{orig}" → "{trans}"')
 
-        remaining = len(translated) - MAX_SAMPLE_TRANSLATIONS
+        remaining = len(translated) - max_samples
         if remaining > 0:
             console.print(f"  [dim]... ({remaining} more)[/dim]")
         console.print()

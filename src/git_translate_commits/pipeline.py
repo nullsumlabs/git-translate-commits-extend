@@ -150,7 +150,7 @@ def run(config: Config) -> RewriteReport:
     # --- 7. Dry-run: translate a sample for preview, then show report and exit ---
     if config.dry_run:
         if to_translate_count > 0:
-            sample_size = min(to_translate_count, 10)
+            sample_size = min(to_translate_count, max(config.dry_run_samples, 0))
             sample_msgs = messages_to_translate[:sample_size]
             try:
                 sample_translations = translator.translate_batch(sample_msgs)
@@ -173,7 +173,7 @@ def run(config: Config) -> RewriteReport:
                 console.print(f"[red]Warning: Could not generate sample translations: {e}[/red]")
 
         report.estimated_tokens = estimated_tokens
-        print_dry_run_report(report)
+        print_dry_run_report(report, max_samples=config.dry_run_samples)
         return report
 
     # --- 8. No translations needed ---

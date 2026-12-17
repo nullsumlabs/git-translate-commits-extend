@@ -141,6 +141,7 @@ git-translate-commits [OPTIONS]
 | Option | Default | Description |
 |--------|---------|-------------|
 | `--dry-run`, `-n` | `false` | Preview changes without modifying anything |
+| `--samples` | `10` | Number of sample translations to show with `--dry-run` (e.g. `--dry-run --samples 25`; `--samples 0` hides them) |
 | `--skip-already-translated` | `true` | Skip messages already in target language |
 | `--backup` | `true` | Create backup branch before rewriting |
 | `--preserve-conventional` | `true` | Preserve Conventional Commit prefixes |

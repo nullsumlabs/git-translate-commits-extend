@@ -82,6 +82,7 @@ class Config:
     since: str | None = None
     until: str | None = None
     dry_run: bool = False
+    dry_run_samples: int = 10
     provider: str = "openai"
     model: str = "gpt-4o-mini"
     api_key: str | None = None
