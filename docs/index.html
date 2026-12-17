@@ -336,6 +336,10 @@
                 <h3>Safe by default</h3>
                 <p>Automatic backup branch. Dry-run mode. Confirmation prompt. Nothing is lost.</p>
             </div>
+            <div class="feat">
+                <h3>Branch copies</h3>
+                <p>With <code>--copy-branch-suffix</code>, translations land on a copy of the branch (e.g. <code>main-english</code>) and the original stays untouched.</p>
+            </div>
         </div>
     </div>
 </section>
@@ -360,7 +364,10 @@
             <span class="pr">$</span> git-translate-commits --lang en<br>
             <br>
             <span class="c"># Translate all branches</span><br>
-            <span class="pr">$</span> git-translate-commits --lang en --all-branches
+            <span class="pr">$</span> git-translate-commits --lang en --all-branches<br>
+            <br>
+            <span class="c"># Translate a copy of the branch (main &rarr; main-english), original untouched</span><br>
+            <span class="pr">$</span> git-translate-commits --lang en --copy-branch-suffix "-english"
         </div>
     </div>
 </section>

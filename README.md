@@ -39,6 +39,26 @@ For best rewrite performance, also install [git-filter-repo](https://github.com/
 pip install git-filter-repo
 ```
 
+### Installing a local copy (for development)
+
+To run the version in this repository instead of the one published on PyPI, install it in editable mode from the project folder. Pip replaces the published install and keeps the same `git-translate-commits` command:
+
+```bash
+# Editable install: changes to the code take effect immediately, no reinstall needed
+pip install -e .
+
+# Without -e: installs a snapshot; reinstall after every change
+pip install .
+```
+
+Make sure the `pip` you use belongs to the interpreter that owns the current install (e.g. `python3.11 -m pip install -e .` when the package lives in `python3.11`'s site-packages).
+
+To go back to the published version:
+
+```bash
+pip install --force-reinstall git-translate-commits
+```
+
 ## Quick Start
 
 ```bash
@@ -47,6 +67,9 @@ git-translate-commits --lang en --dry-run
 
 # Translate all commits on current branch to English (offline)
 git-translate-commits --lang en
+
+# Translate a copy of the branch instead of the original (main → main-english)
+git-translate-commits --lang en --copy-branch-suffix "-english"
 
 # Translate all branches to Brazilian Portuguese
 git-translate-commits --lang pt-BR --all-branches
@@ -123,6 +146,7 @@ git-translate-commits [OPTIONS]
 | `--preserve-conventional` | `true` | Preserve Conventional Commit prefixes |
 | `--force`, `-f` | `false` | Skip confirmation prompt |
 | `--verbose`, `-v` | `false` | Show detailed logs |
+| `--copy-branch-suffix` | `—` | Create a copy of each branch with this suffix and translate the copy, leaving the original untouched (e.g. `-english` turns `main` into `main-english`) |
 
 ### Environment Variables
 
@@ -165,6 +189,22 @@ git-translate-commits --lang en --engine llm \
 # Skip confirmation and backup
 git-translate-commits --lang en --force --no-backup
 ```
+
+### Translating into a branch copy
+
+Use `--copy-branch-suffix` when you want the translations in a separate branch and the original history left untouched. For each processed branch, a copy is created with the given suffix, and only the copies are rewritten:
+
+```bash
+# On main: creates main-english with translated messages; main stays as-is
+git-translate-commits --lang en --copy-branch-suffix "-english"
+
+# Copies of all branches: main-english, develop-english, ... (originals untouched)
+git-translate-commits --lang en --copy-branch-suffix "-english" --all-branches
+```
+
+- The branch copy that matches your current branch is checked out automatically.
+- Translation is skipped for any copy that already exists — remove or rename it first (or pick another suffix).
+- You can then review the translated branch and diff/merge it as you see fit.
 
 ## What Gets Preserved
 

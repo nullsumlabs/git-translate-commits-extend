@@ -178,7 +178,12 @@ def run(config: Config) -> RewriteReport:
         console.print("[green]✔ All commits are already in the target language. Nothing to do.[/green]")
         return report
 
-    # --- 9. Create backup ---
+    # --- 9. Create branch copies (when --copy-branch-suffix is set) ---
+    if config.copy_branch_suffix:
+        branches = _create_branch_copies(reader, branches, config)
+        report.branches_processed = branches
+
+    # --- 10. Create backup ---
     if config.backup:
         timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         backup_name = f"backup/pre-rewrite-{timestamp}"
@@ -188,14 +193,13 @@ def run(config: Config) -> RewriteReport:
         except GitReaderError as e:
             raise PipelineError(f"Failed to create backup: {e}") from e
 
-    # --- 10. Confirm with user ---
+    # --- 11. Confirm with user ---
     if not config.force:
-        report.backup_branch = report.backup_branch
         if not print_confirmation_prompt(report):
             console.print("[yellow]Aborted by user.[/yellow]")
             return report
 
-    # --- 11. Translate all messages ---
+    # --- 12. Translate all messages ---
     start_time = time.time()
 
     if config.verbose:
@@ -210,19 +214,61 @@ def run(config: Config) -> RewriteReport:
     elapsed = time.time() - start_time
     report.elapsed_seconds = elapsed
 
-    # --- 12. Apply rewrites ---
+    # --- 13. Apply rewrites ---
     if config.verbose:
         console.print("  Rewriting commit history...")
 
     rewriter = GitRewriter(config.repo_path, verbose=config.verbose)
-    rewriter.rewrite(translations)
+    rewriter.rewrite(
+        translations,
+        branches=branches if config.copy_branch_suffix else None,
+    )
 
-    # --- 13. Write log ---
+    # --- 14. Write log ---
     log_path = rewriter.write_log(translations)
     if config.verbose:
         console.print(f"  Log written to: {log_path}")
 
-    # --- 14. Print report ---
+    # --- 15. Print report ---
     print_execution_report(report)
 
     return report
+
+
+def _create_branch_copies(reader: GitReader, branches: list[str], config: Config) -> list[str]:
+    """Create a copy of each branch with the configured suffix.
+
+    Returns the names of the copied branches. The original branches are left
+    untouched and only the copies get translated. When the current branch is
+    among the copied ones, the copy is checked out so the user ends up on the
+    translated branch.
+    """
+    suffix = config.copy_branch_suffix
+    assert suffix, "copy_branch_suffix must be set"
+
+    copies: list[str] = []
+    for branch in branches:
+        copy_name = f"{branch}{suffix}"
+        if reader.branch_exists(copy_name):
+            raise PipelineError(
+                f"Branch '{copy_name}' already exists. "
+                "Remove or rename it (or choose another suffix) before running again."
+            )
+        try:
+            reader.create_branch_copy(copy_name, branch)
+        except GitReaderError as e:
+            raise PipelineError(str(e)) from e
+        copies.append(copy_name)
+
+    console.print(f"[green]✔ Created branch copies: {', '.join(copies)}[/green]")
+
+    current = reader.get_current_branch()
+    if current in branches:
+        copy_name = f"{current}{suffix}"
+        try:
+            reader.checkout(copy_name)
+        except GitReaderError as e:
+            raise PipelineError(str(e)) from e
+        console.print(f"[green]✔ Switched to branch: {copy_name}[/green]")
+
+    return copies

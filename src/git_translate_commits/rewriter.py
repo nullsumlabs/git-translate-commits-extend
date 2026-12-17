@@ -37,8 +37,12 @@ class GitRewriter:
         except (FileNotFoundError, subprocess.TimeoutExpired):
             return False
 
-    def rewrite(self, translations: list[TranslationResult]) -> None:
-        """Apply translated messages to the repository history."""
+    def rewrite(self, translations: list[TranslationResult], branches: list[str] | None = None) -> None:
+        """Apply translated messages to the repository history.
+
+        When `branches` is given, only those branches are rewritten; otherwise
+        every branch in the repository is processed.
+        """
         message_map = {}
         for t in translations:
             if t.was_translated and t.translated_message != t.original_message:
@@ -48,11 +52,38 @@ class GitRewriter:
             return
 
         if self._use_filter_repo:
-            self._rewrite_with_filter_repo(message_map)
+            self._rewrite_with_filter_repo(message_map, refs=branches)
         else:
-            self._rewrite_with_filter_branch(message_map)
+            self._rewrite_with_filter_branch(message_map, refs=branches)
 
-    def _rewrite_with_filter_repo(self, message_map: dict[str, str]) -> None:
+        if branches:
+            self._sync_working_tree(branches)
+
+    def _sync_working_tree(self, branches: list[str]) -> None:
+        """After a partial rewrite, make sure the working tree matches HEAD.
+
+        Rewriting a subset of refs can leave the checked-out branch's working
+        tree stale. This is safe because the pipeline requires a clean tree
+        before rewriting.
+        """
+        result = subprocess.run(
+            ["git", "branch", "--show-current"],
+            cwd=str(self.repo_path),
+            capture_output=True,
+            text=True,
+        )
+        current = result.stdout.strip()
+        if current and current in branches:
+            if self.verbose:
+                print(f"  Syncing working tree of '{current}'...")
+            subprocess.run(
+                ["git", "reset", "--hard"],
+                cwd=str(self.repo_path),
+                capture_output=True,
+                check=True,
+            )
+
+    def _rewrite_with_filter_repo(self, message_map: dict[str, str], refs: list[str] | None = None) -> None:
         """Rewrite using git-filter-repo with a commit callback."""
         map_file = self.repo_path / ".git" / "rewrite-map.json"
         map_file.write_text(json.dumps(message_map, ensure_ascii=False))
@@ -76,6 +107,9 @@ class GitRewriter:
                 callback,
             ]
 
+            if refs:
+                cmd.extend(["--refs", *refs])
+
             if self.verbose:
                 print(f"  Running: {' '.join(cmd[:4])} ...")
 
@@ -94,7 +128,7 @@ class GitRewriter:
         finally:
             map_file.unlink(missing_ok=True)
 
-    def _rewrite_with_filter_branch(self, message_map: dict[str, str]) -> None:
+    def _rewrite_with_filter_branch(self, message_map: dict[str, str], refs: list[str] | None = None) -> None:
         """Rewrite using git filter-branch with --msg-filter."""
         # Write the message map to a temporary JSON file
         map_file = self.repo_path / ".git" / "rewrite-map.json"
@@ -116,7 +150,7 @@ class GitRewriter:
             f'"'
         )
 
-        # Get all branch refs to rewrite
+        # Get the branch refs to rewrite (all branches when none specified)
         cmd = [
             "git",
             "filter-branch",
@@ -124,7 +158,7 @@ class GitRewriter:
             "--msg-filter",
             msg_filter,
             "--",
-            "--all",
+            *(refs if refs else ["--all"]),
         ]
 
         if self.verbose:

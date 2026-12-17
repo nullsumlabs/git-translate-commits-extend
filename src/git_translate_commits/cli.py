@@ -143,6 +143,14 @@ def main(
         "-r",
         help="Path to the git repository.",
     ),
+    copy_branch_suffix: Optional[str] = typer.Option(
+        None,
+        "--copy-branch-suffix",
+        help=(
+            "Create a copy of each branch with this suffix and translate the copy "
+            "instead of the original (e.g. '-english' turns 'main' into 'main-english')."
+        ),
+    ),
     version: Optional[bool] = typer.Option(
         None,
         "--version",
@@ -173,6 +181,7 @@ def main(
         preserve_conventional=preserve_conventional,
         force=force,
         repo_path=repo_path,
+        copy_branch_suffix=copy_branch_suffix,
     )
 
     try:

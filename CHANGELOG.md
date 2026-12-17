@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-17
+
+### Added
+
+- New `--copy-branch-suffix` option: creates a copy of each processed branch with the given suffix (e.g. `-english` turns `main` into `main-english`) and translates the copy, leaving the original branch untouched
+- The copy of the current branch is checked out automatically, so you end up on the translated branch
+- Translation is skipped with a clear error if a branch copy already exists
+- History rewriting is now restricted to the specified branches when provided (new optional `branches` argument for `GitRewriter.rewrite`); previously all branches were always rewritten
+
 ## [1.0.1] - 2026-03-17
 
 ### Fixed
@@ -35,5 +44,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Support for `git filter-branch` with `git-filter-repo` fallback detection
 - CLI with comprehensive flags and environment variable support
 
+[1.1.0]: https://github.com/paladini/git-translate-commits/releases/tag/v1.1.0
 [1.0.1]: https://github.com/paladini/git-translate-commits/releases/tag/v1.0.1
 [1.0.0]: https://github.com/paladini/git-translate-commits/releases/tag/v1.0.0

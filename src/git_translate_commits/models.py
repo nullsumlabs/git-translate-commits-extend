@@ -93,3 +93,4 @@ class Config:
     preserve_conventional: bool = True
     force: bool = False
     repo_path: str = "."
+    copy_branch_suffix: str | None = None

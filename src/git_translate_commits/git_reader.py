@@ -41,6 +41,30 @@ class GitReader:
     def get_all_local_branches(self) -> list[str]:
         return [ref.name for ref in self.repo.branches]
 
+    def branch_exists(self, branch_name: str) -> bool:
+        """Check whether a local branch with the given name exists."""
+        return branch_name in {ref.name for ref in self.repo.branches}
+
+    def create_branch_copy(self, new_branch_name: str, start_point: str) -> str:
+        """Create a new branch pointing to the same commit as `start_point`.
+
+        Returns the new branch name.
+        """
+        try:
+            self.repo.create_head(new_branch_name, start_point)
+            return new_branch_name
+        except Exception as e:
+            raise GitReaderError(
+                f"Failed to create branch '{new_branch_name}' from '{start_point}': {e}"
+            ) from e
+
+    def checkout(self, branch_name: str) -> None:
+        """Check out a branch (the repository must be clean)."""
+        try:
+            self.repo.git.checkout(branch_name)
+        except Exception as e:
+            raise GitReaderError(f"Failed to check out branch '{branch_name}': {e}") from e
+
     def get_commits(
         self,
         branches: list[str] | None = None,
