@@ -233,4 +233,6 @@ This project is licensed under the [GNU General Public License v3.0](LICENSE) --
 
 This project is a fork of [git-translate-commits](https://github.com/paladini/git-translate-commits), created by [Fernando Paladini](https://github.com/paladini). All credit for the original idea, design, and core implementation goes to him.
 
+**Original repo homepage:** https://paladini.github.io/git-translate-commits/
+
 Maintained as a fork by [cryptopepy](https://github.com/cryptopepy).
