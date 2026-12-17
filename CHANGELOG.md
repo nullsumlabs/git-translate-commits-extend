@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - New `--samples N` option: controls how many sample translations `--dry-run` shows (previously a hardcoded 10). Defaults to 10; `--samples 0` hides the sample section
 
+### Fixed
+
+- Local translation engine now pins CTranslate2 to the CPU device by default, fixing truncated/garbled translations when an experimental GPU backend (Apple Metal/MPS) was selected. Opt out with the new `GIT_TRANSLATE_DEVICE` environment variable (e.g. `cuda` on Linux)
+
 ## [1.1.1] - 2026-12-17
 
 ### Fixed

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 
+import os
+
 from .language_detector import CONVENTIONAL_PREFIXES, TRAILER_PATTERN
 from .translator_base import BaseTranslator, get_language_name
 
@@ -61,6 +63,26 @@ def _ensure_package_installed(from_code: str, to_code: str) -> None:
     pkg.install()
 
 
+def _pin_stable_device() -> None:
+    """Force the CTranslate2 device to a setting that produces complete output.
+
+    CTranslate2's experimental Apple Metal (MPS) backend silently truncates or
+    garbles translations on some inputs. Pin the device to CPU (correct, and
+    plenty fast for commit messages) unless the user explicitly opts into
+    another device via GIT_TRANSLATE_DEVICE (e.g. "cuda" on Linux).
+    """
+    device = os.getenv("GIT_TRANSLATE_DEVICE", "cpu")
+    os.environ["ARGOS_DEVICE_TYPE"] = device
+    try:
+        import argostranslate.settings
+
+        # translate.py reads settings.device each time it builds a Translator,
+        # so patching the module attribute overrides env vars and settings.json.
+        argostranslate.settings.device = device
+    except ImportError:
+        pass
+
+
 class LocalTranslator(BaseTranslator):
     """Translates commit messages using Argos Translate (fully offline)."""
 
@@ -77,6 +99,7 @@ class LocalTranslator(BaseTranslator):
             batch_size=batch_size,
             verbose=verbose,
         )
+        _pin_stable_device()
         self._target_code = _to_argos_code(target_lang)
         self._installed_pairs: set[tuple[str, str]] = set()
 

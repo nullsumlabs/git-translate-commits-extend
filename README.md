@@ -155,6 +155,7 @@ git-translate-commits [OPTIONS]
 # Engine and language
 export GIT_TRANSLATE_ENGINE="local"   # or "llm"
 export GIT_TRANSLATE_LANG="en"
+export GIT_TRANSLATE_DEVICE="cpu"     # offline engine device (default: cpu; "cuda" on Linux GPU)
 
 # LLM-only settings
 export OPENAI_API_KEY="sk-..."
