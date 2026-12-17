@@ -67,8 +67,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Support for `git filter-branch` with `git-filter-repo` fallback detection
 - CLI with comprehensive flags and environment variable support
 
-[1.1.2]: https://github.com/paladini/git-translate-commits/releases/tag/v1.1.2
-[1.1.1]: https://github.com/paladini/git-translate-commits/releases/tag/v1.1.1
-[1.1.0]: https://github.com/paladini/git-translate-commits/releases/tag/v1.1.0
-[1.0.1]: https://github.com/paladini/git-translate-commits/releases/tag/v1.0.1
-[1.0.0]: https://github.com/paladini/git-translate-commits/releases/tag/v1.0.0
+[1.1.2]: https://github.com/nullsumlabs/git-translate-commits-extend/releases/tag/v1.1.2
+[1.1.1]: https://github.com/nullsumlabs/git-translate-commits-extend/releases/tag/v1.1.1
+[1.1.0]: https://github.com/nullsumlabs/git-translate-commits-extend/releases/tag/v1.1.0
+[1.0.1]: https://github.com/nullsumlabs/git-translate-commits-extend/releases/tag/v1.0.1
+[1.0.0]: https://github.com/nullsumlabs/git-translate-commits-extend/releases/tag/v1.0.0

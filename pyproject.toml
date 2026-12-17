@@ -53,10 +53,10 @@ dev = [
 git-translate-commits = "git_translate_commits.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/paladini/git-translate-commits"
-Repository = "https://github.com/paladini/git-translate-commits"
-Issues = "https://github.com/paladini/git-translate-commits/issues"
-Changelog = "https://github.com/paladini/git-translate-commits/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/nullsumlabs/git-translate-commits-extend"
+Repository = "https://github.com/nullsumlabs/git-translate-commits-extend"
+Issues = "https://github.com/nullsumlabs/git-translate-commits-extend/issues"
+Changelog = "https://github.com/nullsumlabs/git-translate-commits-extend/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

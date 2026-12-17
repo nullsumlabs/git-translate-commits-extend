@@ -1,9 +1,7 @@
 # git-translate-commits
 
-[![PyPI](https://img.shields.io/pypi/v/git-translate-commits)](https://pypi.org/project/git-translate-commits/)
-[![Python](https://img.shields.io/pypi/pyversions/git-translate-commits)](https://pypi.org/project/git-translate-commits/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Tests](https://github.com/paladini/git-translate-commits/actions/workflows/tests.yml/badge.svg)](https://github.com/paladini/git-translate-commits/actions/workflows/tests.yml)
 
 Translate git commit messages to a target language. Runs **100% offline** by default using [Argos Translate](https://github.com/argosopentech/argos-translate) -- no API key, no cost. Optionally use LLM APIs for higher-quality contextual translation.
 
@@ -13,24 +11,23 @@ With LLM-powered coding assistants generating commits in mixed languages, reposi
 
 ## Installation
 
-The recommended way to install CLI tools is with [pipx](https://pipx.pypa.io/) (isolated environment) or [uv](https://docs.astral.sh/uv/):
+This fork is not published to PyPI — install it from the repository:
 
 ```bash
-# Recommended: pipx (isolated install)
-pipx install git-translate-commits
+git clone https://github.com/nullsumlabs/git-translate-commits-extend.git
+cd git-translate-commits-extend
 
-# Or: uv
-uv tool install git-translate-commits
+# Editable install (recommended): changes pulled with git pull take effect immediately
+pip install -e .
 
-# Or: plain pip
-pip install git-translate-commits
+# Or: snapshot install; re-run after every pull
+pip install .
 ```
 
 For LLM-based translation (optional):
 
 ```bash
-pipx install "git-translate-commits[llm]"
-# or: pip install "git-translate-commits[llm]"
+pip install -e ".[llm]"
 ```
 
 For best rewrite performance, also install [git-filter-repo](https://github.com/newren/git-filter-repo):
@@ -39,24 +36,11 @@ For best rewrite performance, also install [git-filter-repo](https://github.com/
 pip install git-filter-repo
 ```
 
-### Installing a local copy (for development)
-
-To run the version in this repository instead of the one published on PyPI, install it in editable mode from the project folder. Pip replaces the published install and keeps the same `git-translate-commits` command:
+To update later, pull and reinstall if you used a snapshot install:
 
 ```bash
-# Editable install: changes to the code take effect immediately, no reinstall needed
-pip install -e .
-
-# Without -e: installs a snapshot; reinstall after every change
-pip install .
-```
-
-Make sure the `pip` you use belongs to the interpreter that owns the current install (e.g. `python3.11 -m pip install -e .` when the package lives in `python3.11`'s site-packages).
-
-To go back to the published version:
-
-```bash
-pip install --force-reinstall git-translate-commits
+git pull
+pip install .   # not needed with an editable (-e) install
 ```
 
 ## Quick Start
@@ -92,7 +76,7 @@ Uses [Argos Translate](https://github.com/argosopentech/argos-translate), an off
 
 ### LLM -- `--engine llm`
 
-Uses LLM APIs (OpenAI, Anthropic, or any OpenAI-compatible provider) for contextual translation via [litellm](https://github.com/BerriAI/litellm). Requires `pip install "git-translate-commits[llm]"`.
+Uses LLM APIs (OpenAI, Anthropic, or any OpenAI-compatible provider) for contextual translation via [litellm](https://github.com/BerriAI/litellm). Install with `pip install -e ".[llm]"` from this repository.
 
 - **Higher quality** contextual translations
 - **Batch processing** to minimize API calls and cost
@@ -227,14 +211,14 @@ git-translate-commits --lang en --copy-branch-suffix "-english" --all-branches
 
 Contributions are welcome! Please read the [Contributing Guide](CONTRIBUTING.md) for details on how to get started.
 
-- [Report a Bug](https://github.com/paladini/git-translate-commits/issues/new?template=bug_report.md)
-- [Request a Feature](https://github.com/paladini/git-translate-commits/issues/new?template=feature_request.md)
+- [Report a Bug](https://github.com/nullsumlabs/git-translate-commits-extend/issues)
+- [Request a Feature](https://github.com/nullsumlabs/git-translate-commits-extend/issues)
 
 ## Development
 
 ```bash
-git clone https://github.com/paladini/git-translate-commits.git
-cd git-translate-commits
+git clone https://github.com/nullsumlabs/git-translate-commits-extend.git
+cd git-translate-commits-extend
 pip install -e ".[dev]"
 pytest
 ```

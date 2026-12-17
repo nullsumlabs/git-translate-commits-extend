@@ -5,8 +5,8 @@ Thank you for your interest in contributing! This guide will help you get starte
 ## Development Setup
 
 ```bash
-git clone https://github.com/paladini/git-translate-commits.git
-cd git-translate-commits
+git clone https://github.com/nullsumlabs/git-translate-commits-extend.git
+cd git-translate-commits-extend
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
