@@ -99,6 +99,7 @@ git-translate-commits [OPTIONS]
 | Option | Default | Description |
 |--------|---------|-------------|
 | `--engine`, `-e` | `local` | Translation engine: `local` (offline) or `llm` (API-based) |
+| `--source-lang` | auto | Source language of the messages (e.g. `es`). Skips per-message detection, which can misfire on short or code-heavy messages and pick worse models |
 
 ### Filtering
 

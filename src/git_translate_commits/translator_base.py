@@ -9,6 +9,7 @@ import re
 from abc import ABC, abstractmethod
 
 from .models import CommitInfo, TranslationResult
+from .reporter import console
 
 
 LANGUAGE_NAMES = {
@@ -110,10 +111,44 @@ class BaseTranslator(ABC):
 
         # Process in batches
         translated_messages: list[str] = []
-        for batch_start in range(0, len(to_translate_messages), self.batch_size):
-            batch = to_translate_messages[batch_start : batch_start + self.batch_size]
-            translated_batch = self.translate_batch(batch)
-            translated_messages.extend(translated_batch)
+        num_batches = max(1, -(-len(to_translate_messages) // self.batch_size))
+
+        if self.verbose:
+            print(
+                f"  Translating {len(to_translate_messages)} messages "
+                f"in {num_batches} batch(es) of up to {self.batch_size}..."
+            )
+
+        from rich.progress import (
+            BarColumn,
+            MofNCompleteColumn,
+            Progress,
+            SpinnerColumn,
+            TextColumn,
+            TimeElapsedColumn,
+        )
+
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            BarColumn(),
+            MofNCompleteColumn(),
+            TimeElapsedColumn(),
+            console=console,
+            transient=True,
+            disable=self.verbose,
+        ) as progress:
+            task = progress.add_task("Translating", total=len(to_translate_messages))
+            for batch_start in range(0, len(to_translate_messages), self.batch_size):
+                batch = to_translate_messages[batch_start : batch_start + self.batch_size]
+                translated_batch = self.translate_batch(batch)
+                translated_messages.extend(translated_batch)
+                progress.update(task, advance=len(batch))
+                if self.verbose:
+                    print(
+                        f"  Batch {batch_start // self.batch_size + 1}/{num_batches}: "
+                        f"translated {len(batch)} message(s)"
+                    )
 
         # Build results for translated commits
         translated_results: list[TranslationResult] = []

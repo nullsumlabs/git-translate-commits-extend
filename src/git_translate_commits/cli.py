@@ -148,6 +148,15 @@ def main(
         "-r",
         help="Path to the git repository.",
     ),
+    source_lang: Optional[str] = typer.Option(
+        None,
+        "--source-lang",
+        help=(
+            "Source language of the commit messages (e.g. es, pt, de). "
+            "By default it is detected per message, which can misfire on short "
+            "or code-heavy messages; setting this forces one model pair."
+        ),
+    ),
     copy_branch_suffix: Optional[str] = typer.Option(
         None,
         "--copy-branch-suffix",
@@ -187,6 +196,7 @@ def main(
         preserve_conventional=preserve_conventional,
         force=force,
         repo_path=repo_path,
+        source_lang=source_lang,
         copy_branch_suffix=copy_branch_suffix,
     )
 

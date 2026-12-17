@@ -94,4 +94,5 @@ class Config:
     preserve_conventional: bool = True
     force: bool = False
     repo_path: str = "."
+    source_lang: str | None = None
     copy_branch_suffix: str | None = None

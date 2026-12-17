@@ -99,6 +99,7 @@ class LocalTranslator(BaseTranslator):
         preserve_conventional: bool = True,
         batch_size: int = 50,
         verbose: bool = False,
+        source_lang: str | None = None,
     ) -> None:
         super().__init__(
             target_lang=target_lang,
@@ -108,6 +109,7 @@ class LocalTranslator(BaseTranslator):
         )
         _pin_stable_device()
         self._target_code = _to_argos_code(target_lang)
+        self._forced_source_code = _to_argos_code(source_lang) if source_lang else None
         self._installed_pairs: set[tuple[str, str]] = set()
 
     def _get_translation_fn(self, from_code: str, to_code: str):
@@ -189,7 +191,10 @@ class LocalTranslator(BaseTranslator):
 
     def _translate_single(self, message: str, source_lang: str | None = None) -> str:
         """Translate a single commit message, preserving structure."""
-        from_code = _to_argos_code(source_lang) if source_lang else "auto"
+        if self._forced_source_code:
+            from_code = self._forced_source_code
+        else:
+            from_code = _to_argos_code(source_lang) if source_lang else "auto"
 
         # If we can't determine source, try auto-detect via argos
         if from_code == "auto" or from_code == "unknown":

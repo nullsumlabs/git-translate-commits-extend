@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-17
+
+### Added
+
+- New `--source-lang` option: pin the source language (e.g. `--source-lang es`) instead of per-message detection. Detection on short, code-heavy commit messages can pick the wrong language and route messages through worse translation models (and slow the run down by loading many language packs)
+- Progress bar during translation (hidden when `--verbose` is used; verbose mode now also prints per-batch progress)
+
 ## [1.1.2] - 2026-12-17
 
 ### Added
@@ -67,6 +74,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Support for `git filter-branch` with `git-filter-repo` fallback detection
 - CLI with comprehensive flags and environment variable support
 
+[1.2.0]: https://github.com/nullsumlabs/git-translate-commits-extend/releases/tag/v1.2.0
 [1.1.2]: https://github.com/nullsumlabs/git-translate-commits-extend/releases/tag/v1.1.2
 [1.1.1]: https://github.com/nullsumlabs/git-translate-commits-extend/releases/tag/v1.1.1
 [1.1.0]: https://github.com/nullsumlabs/git-translate-commits-extend/releases/tag/v1.1.0

@@ -11,6 +11,7 @@ from git_translate_commits.translator_local import (
     _to_argos_code,
 )
 from git_translate_commits.translator_base import BaseTranslator
+from git_translate_commits.models import Config
 
 
 class TestArgosCodeMapping:
@@ -70,6 +71,34 @@ class TestDevicePinning:
         import argostranslate.settings
 
         assert argostranslate.settings.device == "cuda"
+
+
+class TestForcedSourceLanguage:
+    def test_forced_source_skips_detection(self, monkeypatch):
+        calls: list[tuple[str, str]] = []
+
+        tr = LocalTranslator(target_lang="en", source_lang="es")
+
+        def fake_get_fn(self, from_code, to_code):
+            calls.append((from_code, to_code))
+            fn = MagicMock()
+            fn.translate.return_value = "hello world"
+            return fn
+
+        monkeypatch.setattr(LocalTranslator, "_get_translation_fn", fake_get_fn)
+
+        result = tr._translate_single("hola mundo como estas")
+
+        assert result == "hello world"
+        assert calls == [("es", "en")]
+
+    def test_no_forced_source_still_detects(self, monkeypatch):
+        tr = LocalTranslator(target_lang="en")
+        assert tr._forced_source_code is None
+
+    def test_config_source_lang_defaults_to_none(self):
+        config = Config(lang="en")
+        assert config.source_lang is None
 
 
 class TestDegenerateOutputRetry:

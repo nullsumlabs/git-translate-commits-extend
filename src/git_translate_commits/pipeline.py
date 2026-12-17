@@ -48,6 +48,7 @@ def _create_translator(config: Config) -> BaseTranslator:
             preserve_conventional=config.preserve_conventional,
             batch_size=config.batch_size,
             verbose=config.verbose,
+            source_lang=config.source_lang,
         )
 
 
